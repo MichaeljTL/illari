@@ -3,6 +3,16 @@
 import React, { useState, useCallback, useMemo, memo } from 'react';
 import Image from 'next/image';
 
+const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+function resolvePublicAssetPath(src: string) {
+    if (!publicBasePath || !src.startsWith('/assets/')) {
+        return src;
+    }
+
+    return `${publicBasePath}${src}`;
+}
+
 interface AppImageProps {
     src: string;
     alt: string;
@@ -69,7 +79,7 @@ const AppImage = memo(function AppImage({
 
     const imageProps = useMemo(() => {
         const baseProps: any = {
-            src: imageSrc,
+            src: resolvePublicAssetPath(imageSrc),
             alt,
             className: imageClassName,
             quality,
