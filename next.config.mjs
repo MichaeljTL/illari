@@ -1,7 +1,7 @@
 import { imageHosts } from './image-hosts.config.mjs';
 
 const isGithubPages = process.env.GITHUB_PAGES === 'true';
-const githubPagesBasePath = '/MichaelTL';
+const githubPagesBasePath = '/illari';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
