@@ -1,16 +1,18 @@
-# Dependencies
+# Node modules
 node_modules/
+package-lock.json
 
-# Next.js
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Next.js build output
 .next/
 out/
 
 # Production build
 build/
-
-# Environment variables
-.env
-.env*.local
 
 # Logs
 npm-debug.log*
@@ -25,16 +27,16 @@ Thumbs.db
 # Vercel deployment
 .vercel/
 
-# TypeScript
+# Optional: if using TypeScript
 *.tsbuildinfo
 
-# Testing
+# Optional: if using testing tools
 coverage/
 jest-test-results.json
 
-# IDEs
+# Optional: if using IDEs
 .vscode/
 .idea/
 
-# TurboRepo
+# Optional: if using TurboRepo or monorepo
 turbo/

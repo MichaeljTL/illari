@@ -8,6 +8,7 @@ import AISection from './components/AISection';
 import LanguagesSection from './components/LanguagesSection';
 import AboutSection from './components/AboutSection';
 import ImpactSection from './components/ImpactSection';
+import GamesPreviewSection from './components/GamesPreviewSection';
 
 export default function HomePage() {
   return (
@@ -16,6 +17,7 @@ export default function HomePage() {
       <HeroSection />
       <WhatIsIllariSection />
       <LearnQuechuaSection />
+      <GamesPreviewSection />
       <AISection />
       <LanguagesSection />
       <AboutSection />

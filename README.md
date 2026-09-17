@@ -2,6 +2,24 @@
 
 A modern Next.js 15 application built with TypeScript and Tailwind CSS.
 
+## Demo en GitHub Pages con Gemini
+
+La versiÃ³n de GitHub Pages es una exportaciÃ³n completamente estÃ¡tica. Para esta
+demostraciÃ³n temporal, el navegador llama directamente a Gemini y la clave queda
+visible en los archivos JavaScript publicados.
+
+1. En GitHub abre `Settings > Secrets and variables > Actions`.
+2. Crea un **Repository secret** llamado `GEMINI_API_KEY` con la clave temporal.
+3. Abre `Settings > Pages` y selecciona **GitHub Actions** como fuente.
+4. EnvÃ­a los cambios a la rama `main` o ejecuta manualmente el workflow
+   `Deploy to GitHub Pages`.
+5. Al terminar la exposiciÃ³n, revoca la clave en Google AI Studio y elimina el
+   secreto del repositorio.
+
+No escribas la clave directamente en el cÃ³digo ni en `.env.example`. El workflow
+la inyecta durante el build; aunque GitHub oculta el secreto en sus logs, la clave
+resultante sÃ­ es visible para cualquier visitante de la demo.
+
 ## 🚀 Features
 
 - **Next.js 15** - Latest version with improved performance and features

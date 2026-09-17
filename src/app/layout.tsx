@@ -1,9 +1,9 @@
 import React from 'react';
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Toaster } from 'react-hot-toast';
+import { withBasePath } from '@/lib/publicPath';
 import '../styles/tailwind.css';
-
-const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: 'ILLARI — Aprende las Lenguas Originarias del Perú',
   description: 'ILLARI es una plataforma educativa escolar para aprender quechua y lenguas originarias del Perú mediante lecciones interactivas y contenido cultural.',
   icons: {
-    icon: [{ url: `${publicBasePath}/favicon.ico`, type: 'image/x-icon' }],
+    icon: [{ url: withBasePath('/favicon.ico'), type: 'image/x-icon' }],
   },
 };
 
@@ -32,6 +32,7 @@ export default function RootLayout({
     <html lang="es" className={plusJakartaSans.variable}>
       <body className={plusJakartaSans.className}>
         {children}
+        <Toaster position="top-center" />
 </body>
     </html>
   );

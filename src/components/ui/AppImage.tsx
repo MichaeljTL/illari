@@ -1,17 +1,8 @@
 'use client';
 
-import React, { useState, useCallback, useMemo, memo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, memo } from 'react';
 import Image from 'next/image';
-
-const publicBasePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
-
-function resolvePublicAssetPath(src: string) {
-    if (!publicBasePath || !src.startsWith('/assets/')) {
-        return src;
-    }
-
-    return `${publicBasePath}${src}`;
-}
+import { withBasePath } from '@/lib/publicPath';
 
 interface AppImageProps {
     src: string;
@@ -50,20 +41,27 @@ const AppImage = memo(function AppImage({
     unoptimized = false,
     ...props
 }: AppImageProps) {
-    const [imageSrc, setImageSrc] = useState(src);
+    const resolvedSrc = useMemo(() => withBasePath(src), [src]);
+    const resolvedFallbackSrc = useMemo(() => withBasePath(fallbackSrc), [fallbackSrc]);
+    const [imageSrc, setImageSrc] = useState(resolvedSrc);
     const [isLoading, setIsLoading] = useState(true);
     const [hasError, setHasError] = useState(false);
+
+    useEffect(() => {
+        setImageSrc(resolvedSrc);
+        setHasError(false);
+    }, [resolvedSrc]);
 
     const isExternalUrl = useMemo(() => typeof imageSrc === 'string' && imageSrc.startsWith('http'), [imageSrc]);
     const resolvedUnoptimized = unoptimized || isExternalUrl;
 
     const handleError = useCallback(() => {
-        if (!hasError && imageSrc !== fallbackSrc) {
-            setImageSrc(fallbackSrc);
+        if (!hasError && imageSrc !== resolvedFallbackSrc) {
+            setImageSrc(resolvedFallbackSrc);
             setHasError(true);
         }
         setIsLoading(false);
-    }, [hasError, imageSrc, fallbackSrc]);
+    }, [hasError, imageSrc, resolvedFallbackSrc]);
 
     const handleLoad = useCallback(() => {
         setIsLoading(false);
@@ -79,7 +77,7 @@ const AppImage = memo(function AppImage({
 
     const imageProps = useMemo(() => {
         const baseProps: any = {
-            src: resolvePublicAssetPath(imageSrc),
+            src: imageSrc,
             alt,
             className: imageClassName,
             quality,
