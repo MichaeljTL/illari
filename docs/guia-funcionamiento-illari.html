@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ILLARI — Guía de funcionamiento</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    @media screen {
+      body:has(.page:target) .page:not(:target) { display: none; }
+      body:has(.page:target) .page:target { position: fixed; inset: 0 auto auto 0; margin: 0; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #ddd6c9; }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #2c211b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      padding: 16mm 17mm 15mm;
+      overflow: hidden;
+      background: #fffdf8;
+      page-break-after: always;
+    }
+    .page:last-child { page-break-after: auto; }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8mm;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 3mm;
+      color: #8f2f16;
+      font-weight: 800;
+      letter-spacing: .8px;
+    }
+    .brand img { width: 11mm; height: 10mm; object-fit: contain; }
+    .section-no {
+      color: #8c7a6d;
+      font-size: 9pt;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h2 {
+      margin-bottom: 3mm;
+      color: #742713;
+      font-size: 25pt;
+      line-height: 1.08;
+      letter-spacing: -.4px;
+    }
+    h3 { margin-bottom: 1.5mm; font-size: 13pt; color: #432a21; }
+    p, li { font-size: 10.4pt; line-height: 1.45; }
+    .lead { max-width: 158mm; color: #6b5548; font-size: 12pt; line-height: 1.5; }
+    .eyebrow {
+      display: inline-block;
+      margin-bottom: 3mm;
+      color: #b4411f;
+      font-size: 9pt;
+      font-weight: 800;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+    .footer {
+      position: absolute;
+      left: 17mm;
+      right: 17mm;
+      bottom: 7mm;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #eadfd3;
+      padding-top: 2.5mm;
+      color: #8b796c;
+      font-size: 8pt;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+    .card {
+      padding: 5mm;
+      border: 1px solid #e8ddd0;
+      border-radius: 4mm;
+      background: #fff;
+      box-shadow: 0 1.5mm 4mm rgba(74, 45, 30, .06);
+    }
+    .card p { margin-bottom: 0; color: #69564b; }
+    .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 10mm;
+      height: 10mm;
+      margin-bottom: 3mm;
+      border-radius: 3mm;
+      background: #f7d8c6;
+      color: #9d3417;
+      font-size: 13pt;
+      font-weight: 900;
+    }
+    .tag {
+      display: inline-block;
+      margin: 1mm 1mm 0 0;
+      padding: 1.3mm 2.8mm;
+      border-radius: 99px;
+      background: #f5e8db;
+      color: #743821;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+    .callout {
+      padding: 5mm 6mm;
+      border-left: 4px solid #d5552a;
+      border-radius: 0 4mm 4mm 0;
+      background: #fff0e7;
+      color: #51382d;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+    .callout.green { border-color: #3e7656; background: #eef8f1; }
+    .callout.gold { border-color: #d79b18; background: #fff7df; }
+    .muted { color: #746156; }
+    .small { font-size: 9.2pt; }
+    .checklist { padding-left: 0; margin: 0; list-style: none; }
+    .checklist li { position: relative; padding-left: 7mm; margin-bottom: 2.5mm; }
+    .checklist li::before {
+      position: absolute;
+      left: 0;
+      top: .3mm;
+      width: 5mm;
+      height: 5mm;
+      border-radius: 50%;
+      background: #dcefe3;
+      color: #2e6848;
+      content: "✓";
+      text-align: center;
+      font-size: 8pt;
+      font-weight: 900;
+      line-height: 5mm;
+    }
+    .pending li::before { content: "→"; background: #ffead8; color: #a53c17; }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3mm;
+      margin: 7mm 0;
+    }
+    .flow-step {
+      position: relative;
+      min-height: 43mm;
+      padding: 5mm 4mm;
+      border-radius: 4mm;
+      background: #fff;
+      border: 1px solid #e6d8c8;
+      text-align: center;
+    }
+    .flow-step:not(:last-child)::after {
+      position: absolute;
+      z-index: 2;
+      top: 18mm;
+      right: -4.2mm;
+      width: 7mm;
+      height: 7mm;
+      border-radius: 50%;
+      background: #c54822;
+      color: #fff;
+      content: "›";
+      font-size: 16pt;
+      font-weight: 800;
+      line-height: 6mm;
+    }
+    .flow-step strong { display: block; margin: 2mm 0 1mm; font-size: 10.5pt; }
+    .flow-step span { color: #756055; font-size: 8.7pt; line-height: 1.35; }
+    .number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 9mm;
+      height: 9mm;
+      border-radius: 50%;
+      background: #f6cc49;
+      color: #572612;
+      font-weight: 900;
+    }
+    .mini-flow {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 3mm;
+      margin: 6mm 0;
+      padding: 5mm;
+      border-radius: 4mm;
+      background: #f7f0e7;
+      text-align: center;
+    }
+    .mini-flow .arrow { color: #c54822; font-size: 18pt; font-weight: 800; }
+    .mini-flow strong { display: block; font-size: 10pt; }
+    .mini-flow span { color: #716157; font-size: 8.7pt; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 9.4pt; }
+    th, td { padding: 3.2mm 3.8mm; border-right: 1px solid #e7dbcf; border-bottom: 1px solid #e7dbcf; vertical-align: top; }
+    th:first-child, td:first-child { border-left: 1px solid #e7dbcf; }
+    th { background: #f4e7da; color: #6f2b17; text-align: left; font-size: 9pt; }
+    tr:first-child th { border-top: 1px solid #e7dbcf; }
+    tr:first-child th:first-child { border-top-left-radius: 3mm; }
+    tr:first-child th:last-child { border-top-right-radius: 3mm; }
+    tr:last-child td:first-child { border-bottom-left-radius: 3mm; }
+    tr:last-child td:last-child { border-bottom-right-radius: 3mm; }
+    .status { white-space: nowrap; font-weight: 800; }
+    .yes { color: #2d704b; }
+    .partial { color: #a14b16; }
+    .no { color: #9a2e2e; }
+    .quote {
+      margin: 5mm 0;
+      padding: 6mm;
+      border-radius: 4mm;
+      background: #3d624e;
+      color: #fff;
+      font-size: 15pt;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .cover { padding: 0; background: #221b18; color: #fff; }
+    .cover::after {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(28,22,19,.98) 0%, rgba(28,22,19,.95) 44%, rgba(28,22,19,.30) 72%, rgba(28,22,19,.08) 100%);
+      content: "";
+    }
+    .cover-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 64% 50%; }
+    .cover-content { position: relative; z-index: 2; width: 58%; padding: 22mm 15mm 16mm 18mm; }
+    .cover-logo { display: flex; align-items: center; gap: 4mm; margin-bottom: 28mm; }
+    .cover-logo img { width: 20mm; height: 18mm; object-fit: contain; }
+    .cover-logo span { font-size: 18pt; font-weight: 900; letter-spacing: 2px; }
+    .cover h1 { margin: 0 0 5mm; font-size: 37pt; line-height: 1.02; letter-spacing: -1.2px; }
+    .cover .subtitle { color: #f8ddc4; font-size: 15pt; line-height: 1.45; }
+    .cover .ribbon { display: inline-block; margin-top: 9mm; padding: 3mm 4mm; border-radius: 99px; background: #f1aa32; color: #351b10; font-size: 9pt; font-weight: 800; }
+    .cover-note { position: absolute; z-index: 2; left: 18mm; bottom: 15mm; color: #d8c9bd; font-size: 9pt; }
+    .cover-line { width: 32mm; height: 2px; margin-bottom: 3mm; background: #ee7d38; }
+    .accent-band {
+      margin: 7mm -17mm 6mm;
+      padding: 5mm 17mm;
+      background: linear-gradient(90deg, #8d2f17, #d65627 55%, #ecad32);
+      color: #fff;
+    }
+    .accent-band strong { font-size: 12pt; }
+    .two-col-status { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+    .status-box { padding: 5mm; border-radius: 4mm; min-height: 150mm; }
+    .status-box.done { background: #eff8f2; border: 1px solid #cce5d5; }
+    .status-box.next { background: #fff3e7; border: 1px solid #efd4b8; }
+    .status-box h3 { font-size: 16pt; }
+    .audio-visual {
+      display: grid;
+      grid-template-columns: 44mm 1fr;
+      gap: 6mm;
+      align-items: center;
+      margin: 6mm 0;
+      padding: 6mm;
+      border-radius: 5mm;
+      background: #f7eee5;
+    }
+    .speaker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 38mm;
+      height: 38mm;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #e2c4ab;
+      color: #b4401f;
+      font-size: 26pt;
+    }
+    .bars { display: flex; align-items: center; gap: 1.5mm; height: 16mm; margin-top: 3mm; }
+    .bars i { display: block; width: 2.2mm; border-radius: 2mm; background: #d75529; }
+    .bars i:nth-child(1), .bars i:nth-child(7) { height: 5mm; }
+    .bars i:nth-child(2), .bars i:nth-child(6) { height: 9mm; }
+    .bars i:nth-child(3), .bars i:nth-child(5) { height: 13mm; }
+    .bars i:nth-child(4) { height: 16mm; }
+    .rule { height: 1px; margin: 5mm 0; background: #e7dbcf; }
+    #pagina-8 .topline { margin-bottom: 5mm; }
+    #pagina-8 h2 { font-size: 23pt; }
+    #pagina-8 .grid-2 { gap: 3mm !important; margin-top: 4mm !important; }
+    #pagina-8 .grid-3 { gap: 3mm !important; margin-top: 3mm !important; }
+    #pagina-8 .card { padding: 4mm; }
+    #pagina-8 .grid-3 .card { padding: 3.5mm; }
+    #pagina-8 .rule { margin: 3mm 0; }
+    #pagina-8 .quote { margin-top: 5mm !important; padding: 5mm; font-size: 13pt; }
+    #pagina-8 .callout { padding: 4mm 6mm; }
+  </style>
+</head>
+<body>
+  <section class="page cover" id="pagina-1">
+    <img class="cover-photo" src="../public/assets/images/image-1789609613685.png" alt="Mascota de ILLARI" />
+    <div class="cover-content">
+      <div class="cover-logo">
+        <img src="../public/assets/images/app_logo.png" alt="Logo de ILLARI" />
+        <span>ILLARI</span>
+      </div>
+      <div class="eyebrow" style="color:#f3b75c">Guía para estudiantes</div>
+      <h1>¿Cómo funciona la aplicación?</h1>
+      <p class="subtitle">Un recorrido sencillo por sus lecciones, juegos, vocabulario y tutor con inteligencia artificial.</p>
+      <span class="ribbon">PROTOTIPO EDUCATIVO · VERSIÓN DE DEMOSTRACIÓN</span>
+    </div>
+    <div class="cover-note">
+      <div class="cover-line"></div>
+      Estudiantes de secundaria · Septiembre de 2026
+    </div>
+  </section>
+
+  <section class="page" id="pagina-2">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">01 · La idea</div>
+    </div>
+    <span class="eyebrow">Aprender, valorar y preservar</span>
+    <h2>¿Qué es ILLARI?</h2>
+    <p class="lead">ILLARI es una aplicación web educativa que busca acercar las lenguas originarias del Perú a estudiantes jóvenes mediante actividades breves, visuales e interactivas.</p>
+
+    <div class="flow">
+      <div class="flow-step"><span class="number">1</span><strong>Elige</strong><span>Quechua, aimara o shipibo-konibo.</span></div>
+      <div class="flow-step"><span class="number">2</span><strong>Explora</strong><span>Palabras, traducciones y notas culturales.</span></div>
+      <div class="flow-step"><span class="number">3</span><strong>Practica</strong><span>Lecciones, juegos y conversaciones.</span></div>
+      <div class="flow-step"><span class="number">4</span><strong>Mejora</strong><span>Repite actividades y revisa tus respuestas.</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="icon">A</div>
+        <h3>Aprendizaje accesible</h3>
+        <p>Las explicaciones usan español sencillo, ejemplos cortos, imágenes y guías de pronunciación separadas por sílabas.</p>
+      </div>
+      <div class="card">
+        <div class="icon">C</div>
+        <h3>Lengua y cultura juntas</h3>
+        <p>No solo presenta palabras: también incluye referencias a costumbres, territorio, alimentos, familia y cosmovisión.</p>
+      </div>
+    </div>
+
+    <div class="callout gold" style="margin-top:6mm">
+      <h3>Importante: es una prueba</h3>
+      <p>Esta versión sirve para demostrar la idea y recibir opiniones. No reemplaza a un profesor, a una institución educativa ni a una persona hablante nativa.</p>
+    </div>
+    <div class="footer"><span>Guía de funcionamiento</span><span>2</span></div>
+  </section>
+
+  <section class="page" id="pagina-3">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">02 · Recorrido</div>
+    </div>
+    <span class="eyebrow">Las secciones principales</span>
+    <h2>¿Qué puede hacer un estudiante?</h2>
+    <p class="lead">La barra superior permite pasar de una sección a otra. Cada espacio cumple una función diferente dentro del aprendizaje.</p>
+
+    <div class="grid-2" style="margin-top:6mm">
+      <div class="card">
+        <div class="icon">⌂</div>
+        <h3>Inicio</h3>
+        <p>Presenta el objetivo del proyecto, las lenguas incluidas y accesos rápidos a las actividades.</p>
+      </div>
+      <div class="card">
+        <div class="icon">1</div>
+        <h3>Camino de Illari</h3>
+        <p>Muestra una ruta por niveles. Algunas actividades aparecen completadas, disponibles o bloqueadas para representar el avance.</p>
+      </div>
+      <div class="card">
+        <div class="icon">2</div>
+        <h3>Aprende</h3>
+        <p>Organiza módulos como saludos, familia, números, alimentos, lugares, naturaleza y expresiones cotidianas.</p>
+      </div>
+      <div class="card">
+        <div class="icon">3</div>
+        <h3>Lección</h3>
+        <p>Enseña una palabra, su significado, una guía de pronunciación, una nota cultural y una pregunta de práctica.</p>
+      </div>
+      <div class="card">
+        <div class="icon">4</div>
+        <h3>Vocabulario</h3>
+        <p>Permite buscar y filtrar palabras. También incluye tarjetas de memoria para estudiar palabra por palabra.</p>
+      </div>
+      <div class="card">
+        <div class="icon">5</div>
+        <h3>Progreso</h3>
+        <p>Presenta puntos XP, racha, nivel, actividad semanal y logros. En esta prueba varios valores son ejemplos.</p>
+      </div>
+    </div>
+
+    <div class="accent-band"><strong>La mayor cantidad de contenido está desarrollada en quechua.</strong> Aimara y shipibo-konibo tienen contenido inicial y todavía necesitan crecer.</div>
+    <div class="footer"><span>Guía de funcionamiento</span><span>3</span></div>
+  </section>
+
+  <section class="page" id="pagina-4">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">03 · Práctica</div>
+    </div>
+    <span class="eyebrow">Aprender haciendo</span>
+    <h2>Seis juegos implementados</h2>
+    <p class="lead">Los juegos permiten practicar de distintas maneras. Los resultados funcionan durante la actividad, pero todavía no todos se guardan al cerrar o recargar la página.</p>
+
+    <div class="grid-2" style="margin-top:6mm">
+      <div class="card"><div class="icon">1</div><h3>Asociación de imágenes</h3><p>Relaciona una imagen con la palabra correcta y suma puntos por cada acierto.</p></div>
+      <div class="card"><div class="icon">2</div><h3>Sala Andina</h3><p>Explora objetos culturales, descubre sus nombres y lee datos breves sobre ellos.</p></div>
+      <div class="card"><div class="icon">3</div><h3>Role-play con Illari</h3><p>Conversa con la tutora virtual en situaciones como un café, un mercado o una festividad.</p></div>
+      <div class="card"><div class="icon">4</div><h3>Trivia cronometrada</h3><p>Responde diez preguntas contra el tiempo y recibe una puntuación al finalizar.</p></div>
+      <div class="card"><div class="icon">5</div><h3>Completa y ordena</h3><p>Organiza bloques para construir correctamente una oración en la lengua practicada.</p></div>
+      <div class="card"><div class="icon">6</div><h3>Lectura comprensiva</h3><p>Lee textos cortos con traducción y responde preguntas para comprobar lo entendido.</p></div>
+    </div>
+
+    <div class="callout green" style="margin-top:6mm">
+      <h3>¿Por qué usar varios tipos de juego?</h3>
+      <p>Porque una lengua no se aprende de una sola forma: necesitamos reconocer, leer, recordar, formar frases y usar palabras en situaciones reales.</p>
+    </div>
+    <div class="footer"><span>Guía de funcionamiento</span><span>4</span></div>
+  </section>
+
+  <section class="page" id="pagina-5">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">04 · Inteligencia artificial</div>
+    </div>
+    <span class="eyebrow">Tutor conversacional</span>
+    <h2>¿Cómo funciona Illari con IA?</h2>
+    <p class="lead">En el juego de conversación, Gemini 3.5 Flash Lite recibe el escenario elegido y responde como una tutora amigable. La meta es usar vocabulario originario dentro de una conversación comprensible en español.</p>
+
+    <div class="mini-flow">
+      <div><strong>Estudiante</strong><span>Escribe un mensaje</span></div>
+      <div class="arrow">›</div>
+      <div><strong>Gemini</strong><span>Lee el contexto y genera una respuesta</span></div>
+      <div class="arrow">›</div>
+      <div><strong>ILLARI</strong><span>Muestra la respuesta poco a poco</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Lo que sí hace</h3>
+        <ul class="checklist">
+          <li>Adapta cada respuesta a lo que escribe el estudiante.</li>
+          <li>Incluye palabras con traducción y guía de pronunciación.</li>
+          <li>Trabaja con escenarios cotidianos y culturales.</li>
+          <li>Muestra la respuesta progresivamente, como un chat.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Sus límites actuales</h3>
+        <ul class="checklist pending">
+          <li>Necesita conexión a internet.</li>
+          <li>Puede equivocarse o inventar información.</li>
+          <li>Existe un límite diario de consultas en la demostración.</li>
+          <li>No reemplaza la revisión de docentes y hablantes nativos.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="callout gold" style="margin-top:6mm">
+      <h3>Clave temporal de demostración</h3>
+      <p>Para la exposición en GitHub Pages se usa una clave temporal visible en la aplicación publicada. Se eliminará después de la prueba. Cuando se desactive, el chat con IA dejará de responder, pero las páginas y los juegos que no usan IA seguirán disponibles.</p>
+    </div>
+
+    <div class="quote">La IA ayuda a practicar, pero una respuesta convincente no siempre es una respuesta correcta.</div>
+    <div class="footer"><span>Guía de funcionamiento</span><span>5</span></div>
+  </section>
+
+  <section class="page" id="pagina-6">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">05 · Audio</div>
+    </div>
+    <span class="eyebrow">Pronunciación en desarrollo</span>
+    <h2>¿Por qué la voz no suena nativa?</h2>
+    <p class="lead">Actualmente el vocabulario utiliza la voz automática disponible en el navegador o dispositivo. No es una grabación hecha por una persona que hable quechua, aimara o shipibo-konibo como lengua nativa.</p>
+
+    <div class="audio-visual">
+      <div class="speaker">◖))</div>
+      <div>
+        <h3>Lo que ocurre al tocar “escuchar”</h3>
+        <p class="muted">La aplicación entrega una palabra al sistema de voz del navegador. Si el equipo no tiene una voz preparada para esa lengua, el sistema usa otra voz disponible.</p>
+        <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <h3>Resultado actual</h3>
+      <p>La voz puede sonar como una persona estadounidense leyendo la palabra. El acento, el ritmo y algunos sonidos pueden ser incorrectos. Por eso, el audio actual sirve solo como referencia experimental y no como modelo definitivo de pronunciación.</p>
+    </div>
+
+    <div class="grid-2" style="margin-top:6mm">
+      <div class="card">
+        <h3>En “Vocabulario”</h3>
+        <p>El botón sí intenta reproducir una voz sintética del navegador.</p>
+        <span class="tag">FUNCIONA COMO PRUEBA</span>
+      </div>
+      <div class="card">
+        <h3>En la lección</h3>
+        <p>El botón también reproduce la palabra mediante la voz sintética disponible en el navegador.</p>
+        <span class="tag">FUNCIONA COMO PRUEBA</span>
+      </div>
+    </div>
+
+    <div class="callout green" style="margin-top:6mm">
+      <h3>¿Cómo se mejorará?</h3>
+      <p>Se necesitan grabaciones de hablantes nativos, revisión de variantes regionales, autorización para usar las voces y una opción para escuchar lentamente y repetir cada palabra.</p>
+    </div>
+    <div class="footer"><span>Guía de funcionamiento</span><span>6</span></div>
+  </section>
+
+  <section class="page" id="pagina-7">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">06 · Estado del prototipo</div>
+    </div>
+    <span class="eyebrow">Transparencia del proyecto</span>
+    <h2>Lo implementado y lo pendiente</h2>
+    <p class="lead">Una demostración puede verse completa, pero todavía necesita trabajo antes de convertirse en una plataforma educativa lista para uso continuo.</p>
+
+    <table style="margin-top:6mm">
+      <tr><th>Área</th><th>Estado</th><th>Explicación sencilla</th></tr>
+      <tr><td>Navegación y diseño adaptable</td><td class="status yes">Implementado</td><td>Se puede recorrer desde computadora o celular.</td></tr>
+      <tr><td>Módulos, lecciones y vocabulario</td><td class="status yes">Implementado</td><td>Existe contenido inicial para explorar y practicar.</td></tr>
+      <tr><td>Seis juegos educativos</td><td class="status yes">Implementado</td><td>Funcionan dentro de la sesión actual.</td></tr>
+      <tr><td>Chat con Gemini</td><td class="status yes">Implementado</td><td>Genera conversaciones mientras haya internet, clave activa y cuota disponible.</td></tr>
+      <tr><td>Ingreso y registro</td><td class="status partial">Simulado</td><td>Acepta datos para mostrar el recorrido, pero no crea una cuenta real desde esas pantallas.</td></tr>
+      <tr><td>XP, racha, camino y logros</td><td class="status partial">Parcial</td><td>Las pantallas existen; varios valores son ejemplos y el avance no siempre queda guardado.</td></tr>
+      <tr><td>Audio de hablantes nativos</td><td class="status no">No disponible</td><td>Los botones reproducen una voz automática del dispositivo, no grabaciones nativas.</td></tr>
+      <tr><td>Revisión lingüística comunitaria</td><td class="status no">Pendiente</td><td>El contenido debe validarse con docentes y hablantes de cada comunidad.</td></tr>
+      <tr><td>Uso sin internet</td><td class="status no">No disponible</td><td>La versión publicada necesita conexión, especialmente para la IA.</td></tr>
+    </table>
+
+    <div class="callout gold" style="margin-top:6mm">
+      <h3>También falta antes de una versión final</h3>
+      <p>Ampliar los niveles, guardar todo el progreso, proteger la conexión con IA mediante un servidor, agregar recuperación de contraseña, mejorar la accesibilidad y realizar pruebas con estudiantes reales.</p>
+    </div>
+    <div class="footer"><span>Guía de funcionamiento</span><span>7</span></div>
+  </section>
+
+  <section class="page" id="pagina-8">
+    <div class="topline">
+      <div class="brand"><img src="../public/assets/images/app_logo.png" alt="" /> ILLARI</div>
+      <div class="section-no">07 · Uso responsable</div>
+    </div>
+    <span class="eyebrow">Para aprovechar la demostración</span>
+    <h2>Una forma sencilla de probar ILLARI</h2>
+    <div class="grid-2" style="margin-top:6mm">
+      <div class="card"><div class="icon">1</div><h3>Explora una lengua</h3><p>Entra a “Aprende” y compara una palabra, su traducción y la nota cultural.</p></div>
+      <div class="card"><div class="icon">2</div><h3>Completa una lección</h3><p>Lee el contenido y responde la pregunta. Si fallas, revisa la explicación.</p></div>
+      <div class="card"><div class="icon">3</div><h3>Prueba un juego</h3><p>Realiza una trivia o forma una oración. Observa cómo cambia tu puntuación.</p></div>
+      <div class="card"><div class="icon">4</div><h3>Conversa con Illari</h3><p>Elige un escenario, escribe una respuesta corta y revisa las palabras sugeridas.</p></div>
+    </div>
+
+    <div class="rule"></div>
+    <h3 style="font-size:17pt">Tres reglas para usarla bien</h3>
+    <div class="grid-3" style="margin-top:4mm">
+      <div class="card"><div class="icon">✓</div><h3>Verifica</h3><p class="small">Pregunta a un docente o hablante nativo si una palabra o dato cultural es correcto.</p></div>
+      <div class="card"><div class="icon">!</div><h3>Cuida tus datos</h3><p class="small">No escribas información personal, contraseñas ni datos privados en el chat.</p></div>
+      <div class="card"><div class="icon">↻</div><h3>Practica</h3><p class="small">Repite, compara y corrige. Aprender una lengua necesita tiempo y escucha real.</p></div>
+    </div>
+
+    <div class="quote" style="margin-top:8mm">ILLARI muestra una posibilidad: usar la tecnología para acercarnos a nuestras lenguas, siempre con respeto y participación de sus comunidades.</div>
+
+    <div class="callout green">
+      <h3>Conclusión</h3>
+      <p>El prototipo ya permite explorar contenidos, aprender vocabulario, jugar y conversar con IA. Su siguiente gran paso es incorporar voces nativas, validar el contenido y guardar el progreso real de cada estudiante.</p>
+    </div>
+    <div class="footer"><span>ILLARI · Aprende. Valora. Preserva.</span><span>8</span></div>
+  </section>
+</body>
+</html>

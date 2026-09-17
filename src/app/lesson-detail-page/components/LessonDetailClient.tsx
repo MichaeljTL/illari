@@ -1,11 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronLeft, Volume2, CheckCircle, XCircle, ArrowRight,
   BookOpen, Star, ChevronRight, Info
 } from 'lucide-react';
+import { speakWord, type SpeechLanguage } from '@/lib/speech';
 
 interface LessonItem {
   id: string;
@@ -18,7 +19,7 @@ interface LessonItem {
   explanation: string;
 }
 
-const lessonItems: LessonItem[] = [
+const greetingLessonItems: LessonItem[] = [
   {
     id: 'lesson-item-1',
     quechua: 'Allianchu',
@@ -96,9 +97,154 @@ const lessonItems: LessonItem[] = [
   },
 ];
 
+interface LessonDefinition {
+  title: string;
+  languageLabel: string;
+  speechLanguage: SpeechLanguage;
+  items: LessonItem[];
+}
+
+interface LessonSummary {
+  word: string;
+  translation: string;
+  pronunciation: string;
+  culturalNote: string;
+}
+
+const TRANSLATION_DISTRACTORS: Record<SpeechLanguage, string[]> = {
+  quechua: ['¿Cómo estás?', 'Gracias', 'Uno, dos, tres', 'Mi mamá', 'Ciudad grande', 'Madre Tierra'],
+  aimara: ['¿Cómo estás?', 'Mi nombre es', 'Uno, dos, tres', 'Hermano mayor', 'Lago', 'Papa deshidratada'],
+  shipibo: ['Bien / Bueno', 'Mi nombre es', 'Uno, dos, tres', 'Agua / Río', 'Fruta', 'Fuerza / Poder'],
+};
+
+function createLessonItem(moduleId: string, summary: LessonSummary, language: SpeechLanguage): LessonItem {
+  const incorrectOptions = TRANSLATION_DISTRACTORS[language]
+    .filter((option) => option !== summary.translation)
+    .slice(0, 3);
+  const optionTexts = [...incorrectOptions];
+  const correctPosition = summary.word.length % 4;
+  optionTexts.splice(correctPosition, 0, summary.translation);
+
+  return {
+    id: `${moduleId}-item-1`,
+    quechua: summary.word,
+    spanish: summary.translation,
+    pronunciation: summary.pronunciation,
+    culturalNote: summary.culturalNote,
+    question: `¿Qué significa “${summary.word}”?`,
+    options: optionTexts.map((text, index) => ({
+      id: `${moduleId}-option-${index + 1}`,
+      text,
+      correct: text === summary.translation,
+    })),
+    explanation: `“${summary.word}” significa “${summary.translation}”. ${summary.culturalNote}`,
+  };
+}
+
+function createLesson(
+  moduleId: string,
+  title: string,
+  languageLabel: string,
+  speechLanguage: SpeechLanguage,
+  summary: LessonSummary
+): LessonDefinition {
+  return {
+    title,
+    languageLabel,
+    speechLanguage,
+    items: [createLessonItem(moduleId, summary, speechLanguage)],
+  };
+}
+
+const MODULE_LESSONS: Record<string, LessonDefinition> = {
+  'q-saludos': {
+    title: 'Saludos en Quechua',
+    languageLabel: 'Quechua · Arequipa',
+    speechLanguage: 'quechua',
+    items: greetingLessonItems,
+  },
+  'q-presentaciones': createLesson('q-presentaciones', 'Presentaciones en Quechua', 'Quechua · Arequipa', 'quechua', {
+    word: 'Sutiymi Lucía', translation: 'Mi nombre es Lucía', pronunciation: 'su-ti-mi',
+    culturalNote: 'Presentarse en quechua es un acto de respeto.',
+  }),
+  'q-numeros': createLesson('q-numeros', 'Números en Quechua', 'Quechua · Arequipa', 'quechua', {
+    word: 'Huk, iskay, kimsa', translation: 'Uno, dos, tres', pronunciation: 'huk, is-kay, kim-sa',
+    culturalNote: 'El sistema numérico quechua es decimal.',
+  }),
+  'q-familia': createLesson('q-familia', 'Familia en Quechua', 'Quechua · Arequipa', 'quechua', {
+    word: 'Mamay', translation: 'Mi mamá', pronunciation: 'ma-may',
+    culturalNote: 'El ayllu, o familia extendida, es la base social andina.',
+  }),
+  'q-alimentos': createLesson('q-alimentos', 'Alimentos en Quechua', 'Quechua · Arequipa', 'quechua', {
+    word: 'Papa, sara', translation: 'Papa, maíz', pronunciation: 'pa-pa, sa-ra',
+    culturalNote: 'La papa es originaria de los Andes y existen numerosas variedades.',
+  }),
+  'q-lugares': createLesson('q-lugares', 'Lugares en Quechua', 'Quechua · Arequipa', 'quechua', {
+    word: 'Hatun llaqta', translation: 'Ciudad grande', pronunciation: 'ha-tun lla-qta',
+    culturalNote: 'La geografía andina posee vocabulario propio para describir su entorno.',
+  }),
+  'q-expresiones': createLesson('q-expresiones', 'Expresiones en Quechua', 'Quechua · Arequipa', 'quechua', {
+    word: 'Imaynallan', translation: '¿Qué tal?', pronunciation: 'i-may-na-llan',
+    culturalNote: 'Las expresiones cotidianas reflejan la filosofía andina.',
+  }),
+  'q-costumbres': createLesson('q-costumbres', 'Costumbres andinas', 'Quechua · Arequipa', 'quechua', {
+    word: 'Pacha Mama', translation: 'Madre Tierra', pronunciation: 'pa-cha ma-ma',
+    culturalNote: 'La Pacha Mama ocupa un lugar central en la cosmovisión andina.',
+  }),
+  'a-saludos': createLesson('a-saludos', 'Saludos en Aimara', 'Aimara · Altiplano', 'aimara', {
+    word: 'Kamisaraki', translation: '¿Cómo estás?', pronunciation: 'ka-mi-sa-ra-ki',
+    culturalNote: 'El aimara se habla principalmente en el altiplano peruano-boliviano.',
+  }),
+  'a-presentaciones': createLesson('a-presentaciones', 'Presentaciones en Aimara', 'Aimara · Altiplano', 'aimara', {
+    word: 'Sutimawa...', translation: 'Mi nombre es...', pronunciation: 'su-ti-ma-wa',
+    culturalNote: 'El aimara posee una estructura gramatical propia.',
+  }),
+  'a-numeros': createLesson('a-numeros', 'Números en Aimara', 'Aimara · Altiplano', 'aimara', {
+    word: 'Maya, paya, kimsa', translation: 'Uno, dos, tres', pronunciation: 'ma-ya, pa-ya, kim-sa',
+    culturalNote: 'El sistema numérico aimara es decimal.',
+  }),
+  'a-familia': createLesson('a-familia', 'Familia en Aimara', 'Aimara · Altiplano', 'aimara', {
+    word: 'Jilata', translation: 'Hermano mayor', pronunciation: 'ji-la-ta',
+    culturalNote: 'La familia y la comunidad son centrales en la cultura aimara.',
+  }),
+  'a-alimentos': createLesson('a-alimentos', 'Alimentos en Aimara', 'Aimara · Altiplano', 'aimara', {
+    word: 'Chuño', translation: 'Papa deshidratada', pronunciation: 'chu-ño',
+    culturalNote: 'El chuño es un alimento ancestral del altiplano.',
+  }),
+  'a-naturaleza': createLesson('a-naturaleza', 'Naturaleza en Aimara', 'Aimara · Altiplano', 'aimara', {
+    word: 'Quta', translation: 'Lago', pronunciation: 'qu-ta',
+    culturalNote: 'El lago Titicaca, o Titiqaqa, es sagrado para los pueblos aimaras.',
+  }),
+  's-saludos': createLesson('s-saludos', 'Saludos en Shipibo-Konibo', 'Shipibo-Konibo · Ucayali', 'shipibo', {
+    word: 'Jakon', translation: 'Bien / Bueno', pronunciation: 'ja-kon',
+    culturalNote: 'El shipibo-konibo se habla principalmente en la Amazonía peruana.',
+  }),
+  's-presentaciones': createLesson('s-presentaciones', 'Presentaciones en Shipibo-Konibo', 'Shipibo-Konibo · Ucayali', 'shipibo', {
+    word: 'Ikax kena', translation: 'Mi nombre es', pronunciation: 'i-kax ke-na',
+    culturalNote: 'El pueblo Shipibo-Konibo vive principalmente alrededor del río Ucayali.',
+  }),
+  's-numeros': createLesson('s-numeros', 'Números en Shipibo-Konibo', 'Shipibo-Konibo · Ucayali', 'shipibo', {
+    word: 'Westíora, rabe, mësko', translation: 'Uno, dos, tres', pronunciation: 'wes-tí-o-ra, ra-be, mës-ko',
+    culturalNote: 'El sistema numérico shipibo-konibo tiene raíces en base cinco.',
+  }),
+  's-naturaleza': createLesson('s-naturaleza', 'Naturaleza en Shipibo-Konibo', 'Shipibo-Konibo · Ucayali', 'shipibo', {
+    word: 'Jene', translation: 'Agua / Río', pronunciation: 'je-ne',
+    culturalNote: 'El río Ucayali es parte fundamental del territorio Shipibo-Konibo.',
+  }),
+  's-alimentos': createLesson('s-alimentos', 'Alimentos en Shipibo-Konibo', 'Shipibo-Konibo · Ucayali', 'shipibo', {
+    word: 'Bimi', translation: 'Fruta', pronunciation: 'bi-mi',
+    culturalNote: 'La yuca es uno de los alimentos principales de la comunidad.',
+  }),
+  's-cosmovisión': createLesson('s-cosmovisión', 'Cosmovisión Shipibo-Konibo', 'Shipibo-Konibo · Ucayali', 'shipibo', {
+    word: 'Koshi', translation: 'Fuerza / Poder', pronunciation: 'ko-shi',
+    culturalNote: 'Los diseños kené representan conocimientos y relaciones con el cosmos.',
+  }),
+};
+
 type Phase = 'vocab' | 'practice' | 'feedback';
 
 export default function LessonDetailClient() {
+  const [lessonId, setLessonId] = useState('q-saludos');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>('vocab');
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -107,9 +253,28 @@ export default function LessonDetailClient() {
   const [isFinished, setIsFinished] = useState(false);
   const [audioPlaying, setAudioPlaying] = useState(false);
 
+  const lesson = MODULE_LESSONS[lessonId] || MODULE_LESSONS['q-saludos'];
+  const lessonItems = lesson.items;
   const currentItem = lessonItems[currentIndex];
   const totalItems = lessonItems.length;
   const progress = ((currentIndex + (phase === 'feedback' ? 1 : 0)) / totalItems) * 100;
+
+  useEffect(() => {
+    const requestedModule = new URLSearchParams(window.location.search).get('module');
+    if (requestedModule && MODULE_LESSONS[requestedModule]) {
+      setLessonId(requestedModule);
+      setCurrentIndex(0);
+      setPhase('vocab');
+      setSelectedOption(null);
+      setIsCorrect(null);
+      setCompletedItems([]);
+      setIsFinished(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => window.speechSynthesis?.cancel();
+  }, []);
 
   const handleOptionSelect = (optionId: string) => {
     if (phase === 'feedback') return;
@@ -135,8 +300,12 @@ export default function LessonDetailClient() {
 
   const handleAudio = () => {
     setAudioPlaying(true);
-    // Backend integration: call text-to-speech API with quechua word
-    setTimeout(() => setAudioPlaying(false), 1500);
+    const started = speakWord(currentItem.quechua, lesson.speechLanguage, {
+      onEnd: () => setAudioPlaying(false),
+      onError: () => setAudioPlaying(false),
+    });
+
+    if (!started) setAudioPlaying(false);
   };
 
   const handleNextVocab = () => {
@@ -152,7 +321,7 @@ export default function LessonDetailClient() {
           </div>
           <h2 className="text-3xl font-800 text-foreground mb-3">¡Lección completada!</h2>
           <p className="text-base text-muted-foreground mb-2">
-            Aprendiste <strong className="text-primary">{totalItems} expresiones</strong> de saludos en quechua arequipeño.
+            Aprendiste <strong className="text-primary">{totalItems} {totalItems === 1 ? 'expresión' : 'expresiones'}</strong> de {lesson.title.toLowerCase()}.
           </p>
           <p className="text-sm text-muted-foreground mb-8">Sigue practicando para reforzar lo aprendido.</p>
 
@@ -213,7 +382,7 @@ export default function LessonDetailClient() {
             Módulos
           </Link>
           <ChevronRight size={14} className="text-muted-foreground/50" />
-          <span className="text-sm text-muted-foreground">Saludos en Quechua</span>
+          <span className="text-sm text-muted-foreground">{lesson.title}</span>
         </div>
 
         {/* Progress bar */}
@@ -221,7 +390,7 @@ export default function LessonDetailClient() {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
               <BookOpen size={16} className="text-primary" />
-              <span className="text-sm font-600 text-foreground">Saludos en Quechua</span>
+              <span className="text-sm font-600 text-foreground">{lesson.title}</span>
             </div>
             <span className="text-sm font-700 text-primary font-tabular">
               {currentIndex + 1} / {totalItems}
@@ -255,7 +424,7 @@ export default function LessonDetailClient() {
             <div className="p-8 rounded-3xl bg-card border border-border shadow-card text-center">
               {/* Category label */}
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
-                <span className="text-xs font-600 text-primary uppercase tracking-wider">Quechua · Arequipa</span>
+                <span className="text-xs font-600 text-primary uppercase tracking-wider">{lesson.languageLabel}</span>
               </div>
 
               {/* Main quechua word */}

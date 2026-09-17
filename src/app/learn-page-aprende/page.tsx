@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import { MessageCircle, Users, Hash, Heart, Apple, MapPin, Sun, Music, CheckCircle, Lock, Play, ArrowRight, Volume2, Globe, BookOpen } from 'lucide-react';
+import { speakWord } from '@/lib/speech';
 
 type ModuleStatus = 'completed' | 'active' | 'available' | 'locked';
 type Language = 'quechua' | 'aimara' | 'shipibo';
@@ -393,6 +394,7 @@ const difficultyColor: Record<number, string> = {
 export default function LearnPage() {
   const [language, setLanguage] = useState<Language>('quechua');
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [speakingModule, setSpeakingModule] = useState<string | null>(null);
   const sectionRef = useRef<HTMLDivElement>(null);
 
   const modules =
@@ -414,6 +416,16 @@ export default function LearnPage() {
 
   const totalWords = modules.reduce((s, m) => s + m.words, 0);
   const completedWords = modules.reduce((s, m) => s + m.completedWords, 0);
+
+  const handleSpeak = (module: Module) => {
+    setSpeakingModule(module.id);
+    const started = speakWord(module.example, language, {
+      onEnd: () => setSpeakingModule(null),
+      onError: () => setSpeakingModule(null),
+    });
+
+    if (!started) setSpeakingModule(null);
+  };
 
   return (
     <main className="bg-andean-gradient min-h-screen">
@@ -498,7 +510,7 @@ export default function LearnPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {modules.map((module, index) => {
+            {modules.map((module) => {
               const Icon = module.icon;
               const StatusIcon = statusConfig[module.status].icon;
               const isExpanded = expandedCard === module.id;
@@ -508,10 +520,9 @@ export default function LearnPage() {
               return (
                 <div
                   key={module.id}
-                  className={`section-fade-in rounded-2xl border bg-card shadow-card flex flex-col transition-all duration-200 ${
+                  className={`rounded-2xl border bg-card shadow-card flex flex-col transition-all duration-200 ${
                     isLocked ? 'opacity-60' : 'card-hover'
                   } ${isExpanded ? 'ring-2 ring-primary/30' : ''}`}
-                  style={{ transitionDelay: `${index * 50}ms` }}
                 >
                   <div className="p-5 flex flex-col gap-4 flex-1">
                     {/* Top row */}
@@ -557,22 +568,37 @@ export default function LearnPage() {
                     )}
 
                     {/* Example word */}
-                    <button
-                      onClick={() => setExpandedCard(isExpanded ? null : module.id)}
-                      className="p-3 rounded-xl bg-muted/40 border border-border text-left hover:bg-muted/60 transition-colors duration-150"
-                    >
-                      <div className="flex items-center justify-between">
+                    <div className="flex items-stretch rounded-xl bg-muted/40 border border-border hover:bg-muted/60 transition-colors duration-150 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedCard(isExpanded ? null : module.id)}
+                        className="flex-1 p-3 text-left"
+                        aria-expanded={isExpanded}
+                        aria-controls={`module-details-${module.id}`}
+                      >
                         <div>
                           <p className="text-sm font-700 text-primary">{module.example}</p>
                           <p className="text-xs text-muted-foreground">{module.translation}</p>
                         </div>
-                        <Volume2 size={14} className="text-muted-foreground shrink-0" />
-                      </div>
-                    </button>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSpeak(module)}
+                        className={`w-12 flex items-center justify-center border-l border-border transition-colors ${
+                          speakingModule === module.id
+                            ? 'bg-primary text-primary-foreground'
+                            : 'text-muted-foreground hover:bg-primary/10 hover:text-primary'
+                        }`}
+                        aria-label={`Escuchar ${module.example}`}
+                        title={`Escuchar ${module.example}`}
+                      >
+                        <Volume2 size={17} className={speakingModule === module.id ? 'animate-pulse' : ''} />
+                      </button>
+                    </div>
 
                     {/* Expanded */}
                     {isExpanded && (
-                      <div className="p-3 rounded-xl bg-gold/8 border border-gold/20 flex flex-col gap-2">
+                      <div id={`module-details-${module.id}`} className="p-3 rounded-xl bg-gold/8 border border-gold/20 flex flex-col gap-2">
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-600 text-muted-foreground">Pronunciación:</span>
                           <span className="text-xs font-700 text-foreground font-mono">{module.pronunciation}</span>
@@ -591,7 +617,7 @@ export default function LearnPage() {
                       </div>
                     ) : (
                       <Link
-                        href="/lesson-detail-page"
+                        href={`/lesson-detail-page?language=${language}&module=${module.id}`}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-700 btn-primary-hover shadow-btn"
                       >
                         {module.status === 'completed' ? 'Repasar' : 'Comenzar'}
